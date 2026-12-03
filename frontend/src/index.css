@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+/* ============ 设计令牌（Tailwind v4 @theme 暴露为工具类） ============ */
+@theme {
+  --color-bg: #eef2f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8fafc;
+  --color-surface-3: #f1f5f9;
+  --color-border: #e5e7eb;
+  --color-border-strong: #d1d5db;
+  --color-foreground: #0f172a;
+
+  --color-primary: #4f46e5;
+  --color-primary-600: #4338ca;
+  --color-primary-50: #eef2ff;
+  --color-primary-fg: #ffffff;
+
+  --color-muted: #6b7280;
+  --color-muted-fg: #374151;
+
+  --color-danger: #ef4444;
+  --color-danger-50: #fef2f2;
+  --color-danger-600: #dc2626;
+
+  /* 四级层级色：Epic 紫 / Capability 蓝 / Feature 绿 / Story 橙 */
+  --color-epic: #a855f7;
+  --color-epic-50: #faf5ff;
+  --color-capability: #3b82f6;
+  --color-capability-50: #eff6ff;
+  --color-feature: #10b981;
+  --color-feature-50: #ecfdf5;
+  --color-story: #f59e0b;
+  --color-story-50: #fffbeb;
+
+  --color-success: #10b981;
+
+  --radius-lg: 12px;
+  --radius-md: 8px;
+
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+/* ============ 基础层 ============ */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: #0f172a;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  /* 隐藏滚动条（项目 Tabs / 部门芯片横向滚动用） */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ============ 自定义组件样式 ============ */
+@layer components {
+  /* 矩阵单元格超额 */
+  .mcell-over {
+    background-color: var(--color-danger-50) !important;
+    color: var(--color-danger-600) !important;
+  }
+  .mrow-total.over {
+    color: var(--color-danger-600);
+    font-weight: 600;
+  }
+}

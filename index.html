@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>人力资源规划 · Resource Planner</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --primary: #4f46e5;
+    --primary-600: #4338ca;
+    --primary-50: #eef2ff;
+    --primary-100: #e0e7ff;
+    --epic: #4f46e5;
+    --capab: #0ea5e9;
+    --feature: #10b981;
+    --story: #f59e0b;
+    --danger: #ef4444;
+    --danger-50: #fef2f2;
+    --radius: 12px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 2px 4px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, select { font-family: inherit; font-size: 14px; }
+
+  /* ===== Header ===== */
+  .app-header {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 60%, #7c3aed 100%);
+    color: #fff;
+    padding: 22px 32px 0;
+    box-shadow: var(--shadow);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 18px;
+    backdrop-filter: blur(6px);
+  }
+  .brand h1 { font-size: 19px; margin: 0; font-weight: 600; letter-spacing: .3px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; opacity: .82; }
+  .header-actions { display: flex; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 500;
+    transition: all .18s ease; white-space: nowrap;
+  }
+  .btn-primary { background: #fff; color: var(--primary-600); }
+  .btn-primary:hover { background: #f5f3ff; transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,0.26); }
+
+  /* ===== Tabs ===== */
+  .tabs {
+    display: flex; gap: 4px; margin-top: 18px; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 11px 18px; color: rgba(255,255,255,.78);
+    font-size: 13.5px; font-weight: 500; border-radius: 10px 10px 0 0;
+    position: relative; transition: all .18s ease; white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tab:hover { color: #fff; background: rgba(255,255,255,.1); }
+  .tab.active { color: var(--primary-600); background: var(--bg); font-weight: 600; }
+  .tab .tab-count {
+    background: rgba(255,255,255,.22); color: #fff; font-size: 11px;
+    padding: 1px 7px; border-radius: 999px; font-weight: 600;
+  }
+  .tab.active .tab-count { background: var(--primary-100); color: var(--primary-600); }
+  .tab .tab-close { opacity: .6; font-size: 15px; line-height: 1; padding: 0 2px; }
+  .tab .tab-close:hover { opacity: 1; color: var(--danger); }
+  .tab-add { color: rgba(255,255,255,.8); padding: 11px 14px; font-size: 18px; }
+  .tab-add:hover { color: #fff; }
+
+  /* ===== Body ===== */
+  .container { max-width: 1440px; margin: 0 auto; padding: 20px 32px 60px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+  .stat-card {
+    background: var(--surface); border-radius: var(--radius); padding: 16px 18px;
+    box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .stat-icon {
+    width: 42px; height: 42px; border-radius: 11px; display: flex;
+    align-items: center; justify-content: center; font-size: 19px;
+  }
+  .stat-card .num { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.1; }
+  .stat-card .label { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center;
+    justify-content: space-between; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow-sm);
+  }
+  .toolbar-left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .legend { display: flex; gap: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  .btn-solid {
+    background: var(--primary); color: #fff; padding: 8px 14px; border-radius: 9px;
+    font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .18s ease;
+  }
+  .btn-solid:hover { background: var(--primary-600); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(79,70,229,.3); }
+  .btn-soft {
+    background: var(--surface-3); color: var(--text-2); padding: 8px 13px; border-radius: 9px;
+    font-size: 13px; font-weight: 500; transition: all .18s ease;
+  }
+  .btn-soft:hover { background: #e2e8f0; color: var(--text); }
+
+  /* ===== Table ===== */
+  .table-wrap {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); overflow: auto;
+  }
+  .grid-table { display: grid; min-width: 880px; }
+  .grid-table.view-matrix .grid-head { display: none; }
+  .grid-head, .grid-row {
+    display: grid;
+    grid-template-columns: minmax(300px, 2.2fr) 130px minmax(240px, 1.7fr) 140px 104px;
+    align-items: center;
+  }
+  .grid-head {
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .grid-head > div { padding: 12px 14px; }
+  .grid-row { border-bottom: 1px solid var(--border); transition: background .15s ease; min-height: 48px; }
+  .grid-row:last-child { border-bottom: none; }
+  .grid-row:hover { background: var(--surface-2); }
+  .grid-row.man-row { background: #fbfcfe; }
+  .grid-row.man-row:hover { background: #f4f7fb; }
+  .cell { padding: 8px 14px; }
+  .name-cell { padding-left: calc(10px + var(--indent, 0) * 26px); display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .chevron {
+    width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-3); transition: transform .2s ease; font-size: 11px; flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(90deg); }
+  .chevron.leaf { visibility: hidden; }
+  .badge {
+    font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    letter-spacing: .3px; flex-shrink: 0;
+  }
+  .badge.epic { background: #eef2ff; color: #4338ca; }
+  .badge.capab { background: #e0f2fe; color: #0369a1; }
+  .badge.feature { background: #d1fae5; color: #047857; }
+  .badge.story { background: #fef3c7; color: #b45309; }
+  .node-name {
+    font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; cursor: default;
+  }
+  .node-name[contenteditable="true"] {
+    background: #fff; border: 1.5px solid var(--primary); border-radius: 6px;
+    padding: 2px 8px; outline: none; white-space: nowrap; cursor: text;
+  }
+  .node-total {
+    font-size: 11px; color: var(--text-3); background: var(--surface-3);
+    padding: 1px 8px; border-radius: 999px; flex-shrink: 0;
+  }
+
+  .row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 7px; display: inline-flex;
+    align-items: center; justify-content: center; color: var(--text-3);
+    transition: all .15s ease; font-size: 13px;
+  }
+  .icon-btn:hover { background: var(--surface-3); color: var(--text); }
+  .icon-btn.danger:hover { background: var(--danger-50); color: var(--danger); }
+  .icon-btn.primary { color: var(--primary); background: var(--primary-50); }
+  .icon-btn.primary:hover { background: var(--primary-100); }
+
+  .add-man-btn {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 12px;
+    color: var(--primary); font-weight: 600; padding: 5px 9px; border-radius: 7px;
+    background: var(--primary-50); transition: all .15s ease; white-space: nowrap;
+  }
+  .add-man-btn:hover { background: var(--primary-100); }
+
+  /* ===== Monthly overview ===== */
+  .month-overview {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+  }
+  .overview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .overview-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .overview-hint { font-size: 12px; color: var(--text-3); }
+  .month-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+  .month-tile {
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 8px; cursor: pointer;
+    transition: all .15s ease; background: var(--surface-2); position: relative;
+  }
+  .month-tile:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .month-tile.active { border-color: var(--primary); background: var(--primary-50); box-shadow: 0 0 0 2px var(--primary-100); }
+  .month-tile.over { border-color: var(--danger); background: #fff1f1; }
+  .month-tile.over.active { background: var(--danger-50); box-shadow: 0 0 0 2px #fecaca; }
+  .month-tile.warn { border-color: #f59e0b; }
+  .month-tile.mid { border-color: #fbbf24; }
+  .mt-head { display: flex; justify-content: space-between; align-items: center; }
+  .mt-month { font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .mt-cap { font-size: 10.5px; color: var(--text-3); }
+  .mt-bar { height: 6px; background: var(--surface-3); border-radius: 4px; margin: 7px 0 6px; overflow: hidden; }
+  .mt-bar-fill { height: 100%; background: var(--primary); border-radius: 4px; transition: width .3s ease; }
+  .month-tile.over .mt-bar-fill { background: var(--danger); }
+  .month-tile.warn .mt-bar-fill { background: #f59e0b; }
+  .month-tile.mid .mt-bar-fill { background: #fbbf24; }
+  .mt-main { font-size: 11.5px; color: var(--text-2); font-weight: 500; }
+  .mt-load { font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+  .mt-over { font-size: 10.5px; color: var(--danger); font-weight: 600; margin-top: 2px; }
+  .filter-bar {
+    margin-top: 10px; padding: 8px 12px; background: var(--primary-50);
+    border: 1px dashed var(--primary); border-radius: 8px; font-size: 12.5px;
+    color: var(--primary-600); display: flex; align-items: center; gap: 10px;
+  }
+
+  /* over capacity (red) */
+  .man-row-over { background: #fef2f2 !important; }
+  .man-row-over:hover { background: #fee2e2 !important; }
+  .days-cell { display: flex; align-items: center; gap: 6px; }
+  .days-cell .m-input { flex: 1; min-width: 0; }
+  .days-over .m-input { border-color: var(--danger); color: var(--danger); font-weight: 700; background: #fff5f5; }
+  .days-over .m-input:focus { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(239,68,68,.18); }
+  .over-badge { font-size: 10.5px; font-weight: 700; color: #fff; background: var(--danger); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .month-cell-over { box-shadow: inset 3px 0 0 var(--danger); }
+
+  @media (max-width: 1100px) { .month-grid { grid-template-columns: repeat(6, 1fr); } }
+  @media (max-width: 640px) { .month-grid { grid-template-columns: repeat(4, 1fr); } }
+
+  /* ===== View switch (列表 / 矩阵) ===== */
+  .view-switch { display: inline-flex; background: var(--surface-3); border-radius: 9px; padding: 3px; gap: 2px; }
+  .vs-btn { padding: 5px 13px; border-radius: 7px; font-size: 12.5px; font-weight: 500; color: var(--text-2); transition: all .15s ease; }
+  .vs-btn:hover { color: var(--text); }
+  .vs-btn.active { background: #fff; color: var(--primary-600); box-shadow: var(--shadow-sm); font-weight: 600; }
+
+  /* ===== Person picker trigger (in list rows) ===== */
+  .person-trigger {
+    width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+    border: 1px solid var(--border-strong); border-radius: 8px; background: #fff;
+    text-align: left; transition: all .15s ease; min-width: 0;
+  }
+  .person-trigger:hover { border-color: var(--primary); }
+  .person-trigger.empty { color: var(--text-3); border-style: dashed; }
+  .person-trigger.empty:hover { color: var(--primary); background: var(--primary-50); }
+  .pp-placeholder { font-size: 13px; }
+  .pp-avatar {
+    width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; color: #fff; font-size: 11px; font-weight: 600; flex-shrink: 0;
+  }
+  .person-trigger .pp-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .person-trigger .pp-crumb { font-size: 11px; color: var(--text-3); }
+  .pp-trigger-main { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; flex: 1; }
+  .pp-trigger-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pp-clear { color: var(--text-3); font-size: 14px; padding: 0 2px; border-radius: 4px; }
+  .pp-clear:hover { color: var(--danger); background: var(--danger-50); }
+
+  /* ===== Floating person picker panel ===== */
+  .pp-panel {
+    position: fixed; z-index: 1000; width: 340px; background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; box-shadow: var(--shadow-lg); overflow: hidden; display: none;
+    animation: ppop .15s ease;
+  }
+  @keyframes ppop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .pp-panel.open { display: block; }
+  .pp-search-wrap { padding: 10px 10px 6px; }
+  .pp-search {
+    width: 100%; padding: 8px 12px 8px 32px; border: 1px solid var(--border-strong); border-radius: 8px;
+    font-size: 13px; background: var(--surface-2); transition: all .15s ease;
+  }
+  .pp-search:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+  .pp-search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 13px; pointer-events: none; }
+  .pp-dept-chips { display: flex; gap: 5px; padding: 2px 10px 8px; overflow-x: auto; scrollbar-width: none; }
+  .pp-dept-chips::-webkit-scrollbar { display: none; }
+  .pp-chip { flex-shrink: 0; padding: 3px 9px; border-radius: 999px; font-size: 11px; color: var(--text-2); background: var(--surface-3); white-space: nowrap; transition: all .12s; }
+  .pp-chip:hover { background: #e2e8f0; }
+  .pp-chip.active { background: var(--primary); color: #fff; }
+  .pp-list { max-height: 320px; overflow-y: auto; border-top: 1px solid var(--border); }
+  .pp-item { display: flex; align-items: center; gap: 9px; padding: 7px 12px; cursor: pointer; transition: background .1s; }
+  .pp-item:hover, .pp-item.active { background: var(--primary-50); }
+  .pp-item .pp-item-main { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; flex: 1; }
+  .pp-item-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .pp-item-crumb { font-size: 11px; color: var(--text-3); }
+  .pp-item-tag { font-size: 10px; color: var(--text-3); background: var(--surface-3); padding: 1px 6px; border-radius: 4px; }
+  .pp-empty { padding: 28px 12px; text-align: center; color: var(--text-3); font-size: 12.5px; }
+  .pp-footer { padding: 6px 12px; font-size: 11px; color: var(--text-3); border-top: 1px solid var(--border); background: var(--surface-2); }
+
+  /* ===== Matrix view ===== */
+  .matrix-block { grid-column: 1 / -1; padding: 6px 14px 14px; background: #fbfcfe; border-top: 1px dashed var(--border); }
+  .matrix-toolbar { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; gap: 8px; flex-wrap: wrap; }
+  .matrix-title { font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+  .matrix-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+  .matrix { display: grid; min-width: 760px; }
+  .matrix-row { display: grid; }
+  .matrix-head-row { position: sticky; top: 0; z-index: 3; background: var(--surface-2); }
+  .matrix-cell { padding: 5px 6px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 12.5px; display: flex; align-items: center; justify-content: center; min-height: 34px; }
+  .matrix-cell.name-cell { justify-content: flex-start; gap: 8px; position: sticky; left: 0; background: #fff; z-index: 1; box-shadow: 1px 0 0 var(--border); padding-left: 10px; }
+  .matrix-head-row .matrix-cell.name-cell { background: var(--surface-2); z-index: 4; }
+  .matrix-row:hover .matrix-cell { background: #f8fafc; }
+  .matrix-row:hover .matrix-cell.name-cell { background: #f1f5f9; }
+  .matrix-cell.month-head { flex-direction: column; gap: 1px; font-weight: 600; color: var(--text-2); line-height: 1.25; }
+  .matrix-cell.month-head small { font-weight: 400; color: var(--text-3); font-size: 10px; }
+  .matrix-cell.op-head, .matrix-cell.total-head { background: var(--surface-2); font-weight: 600; color: var(--text-2); }
+  .matrix-cell.total-cell { font-weight: 700; background: #f8fafc; color: var(--text); }
+  .m-name { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+  .m-name .n { font-size: 13px; font-weight: 600; color: var(--text); }
+  .m-name .c { font-size: 10.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .matrix-input { width: 100%; border: none; text-align: center; background: transparent; font-size: 13px; font-weight: 500; color: var(--text); padding: 5px 2px; border-radius: 6px; transition: background .12s; }
+  .matrix-input:focus { outline: 2px solid var(--primary); background: var(--primary-50); }
+  .matrix-cell.mcell-over { background: #fef2f2; }
+  .matrix-cell.mcell-over .matrix-input { color: var(--danger); font-weight: 700; }
+  .mrow-total { font-weight: 700; }
+  .mrow-total.over { color: var(--danger); }
+  .matrix-foot .matrix-cell { background: #f1f5f9; font-weight: 700; color: var(--text); }
+  .matrix-foot .matrix-cell.name-cell { background: #f1f5f9; }
+  .m-empty { padding: 18px; text-align: center; color: var(--text-3); font-size: 12.5px; }
+
+  /* form controls in manpower rows */
+  .m-select, .m-input {
+    width: 100%; padding: 6px 10px; border: 1px solid var(--border-strong);
+    border-radius: 8px; background: #fff; color: var(--text); font-size: 13px;
+    transition: all .15s ease; appearance: none;
+  }
+  .m-select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
+    background-repeat: no-repeat; background-position: right 8px center; padding-right: 28px;
+  }
+  .m-select:focus, .m-input:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,.15);
+  }
+  .m-select:invalid, .m-input.empty { color: var(--text-3); }
+  .days-input { text-align: center; font-weight: 600; }
+
+  /* Empty state */
+  .empty-state {
+    padding: 60px 20px; text-align: center; color: var(--text-3);
+  }
+  .empty-state .empty-icon { font-size: 44px; margin-bottom: 12px; opacity: .6; }
+  .empty-state h3 { margin: 0 0 6px; color: var(--text-2); font-size: 16px; }
+  .empty-state p { margin: 0; font-size: 13px; }
+
+  /* Toast */
+  .toast-wrap { position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--text); color: #fff; padding: 10px 16px; border-radius: 9px;
+    font-size: 13px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 8px;
+    animation: slideIn .25s ease; min-width: 180px;
+  }
+  .toast.success { background: #059669; }
+  .toast.error { background: var(--danger); }
+  @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* Modal for project */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,.45); backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center; z-index: 900;
+    animation: fade .18s ease;
+  }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: #fff; border-radius: 14px; padding: 24px; width: 380px; max-width: 92vw;
+    box-shadow: var(--shadow-lg); animation: pop .2s ease;
+  }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h3 { margin: 0 0 6px; font-size: 17px; }
+  .modal p { margin: 0 0 16px; color: var(--text-2); font-size: 13px; }
+  .modal input {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border-strong);
+    border-radius: 9px; font-size: 14px; transition: all .15s ease;
+  }
+  .modal input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .app-header { padding: 16px; }
+    .container { padding: 16px; }
+    .grid-head, .grid-row { grid-template-columns: minmax(220px, 2fr) 100px minmax(170px, 1.5fr) 100px 90px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-logo">RP</div>
+      <div>
+        <h1>人力资源规划</h1>
+        <p>Resource Planner · 按 Epic → Capability → Feature → Story 逐级编制月度人力</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="btnExport">导出数据</button>
+      <button class="btn btn-ghost" id="btnReset">重置示例</button>
+      <button class="btn btn-primary" id="btnAddEpic">＋ 新建 Epic</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<div class="container">
+  <div class="stats" id="stats"></div>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--epic)"></span>Epic</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--capab)"></span>Capability</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--feature)"></span>Feature</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--story)"></span>Story</span>
+      </div>
+    </div>
+    <div class="toolbar-left" style="gap:14px">
+      <div class="view-switch" id="viewSwitch">
+        <button class="vs-btn" data-view="list">☰ 列表</button>
+        <button class="vs-btn" data-view="matrix">▦ 矩阵</button>
+      </div>
+      <span style="font-size:12px;color:var(--text-3)">提示：双击名称可编辑 · 数据自动保存到本地</span>
+    </div>
+  </div>
+
+  <div class="month-overview" id="monthOverview"></div>
+
+  <div class="table-wrap">
+    <div class="grid-table" id="gridTable">
+      <div class="grid-head">
+        <div>层级 / 名称</div>
+        <div>月份</div>
+        <div>人员</div>
+        <div style="text-align:center">工作天数</div>
+        <div style="text-align:right">操作</div>
+      </div>
+      <div id="tbody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<div id="modalRoot"></div>
+<div id="personPicker"></div>
+
+<script>
+/* ============================================================
+   Master data
+============================================================ */
+const YEAR = new Date().getFullYear();
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+const monthLabel = m => `${YEAR}年${m}月`;
+
+/* 工作日（周一至周五）上限，按自然月计算；可在此基础上扣除法定节假日 */
+function workingDaysInMonth(year, month) { // month: 1-12
+  const days = new Date(year, month, 0).getDate();
+  let count = 0;
+  for (let d = 1; d <= days; d++) {
+    const w = new Date(year, month - 1, d).getDay();
+    if (w !== 0 && w !== 6) count++;
+  }
+  return count;
+}
+const MONTH_WORKDAYS = MONTHS.map(m => workingDaysInMonth(YEAR, m));
+const workdaysOfMonth = m => MONTH_WORKDAYS[(m || 1) - 1] || 0;
+
+/* ===== 组织主数据（演示规模：30 部门 × 15 岗位 × 10 人 = 4500 人）===== */
+const DEPT_NAMES = ['研发部','产品部','设计部','测试部','运维部','数据部','算法部','安全部','前端技术部','后端技术部','客户端部','基础架构部','平台技术部','业务研发部','用户运营部','市场部','销售部','人力资源部','财务部','行政部','法务部','采购部','项目管理部','客户成功部','质量保障部','商业化部','国际化部','增长部','风控部','战略部'];
+const POSITION_POOL = ['工程师','高级工程师','资深工程师','技术专家','架构师','经理','高级经理','总监','产品经理','高级产品经理','设计师','高级设计师','测试工程师','运维工程师','数据工程师','数据分析师','算法工程师','安全工程师','专员','主管'];
+const SURNAMES = '赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜戚谢邹喻柏水窦章';
+const GIVEN = '伟芳娜敏静丽强磊军洋勇艳杰娟涛明超秀兰霞平刚桂英文华建国建军国强春梅燕玲桂英慧琳佳欣怡睿思远嘉懿子轩浩然雨泽';
+
+/* 确定性伪随机：保证每次加载生成的人员姓名一致，便于演示与排错 */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const rng = mulberry32(20261203);
+const usedNames = new Set();
+function makePersonName() {
+  let name, guard = 0;
+  do {
+    const s = SURNAMES[Math.floor(rng() * SURNAMES.length)];
+    const glen = 1 + Math.floor(rng() * 2);
+    let g = '';
+    for (let i = 0; i < glen; i++) g += GIVEN[Math.floor(rng() * GIVEN.length)];
+    name = s + g;
+    guard++;
+  } while (usedNames.has(name) && guard < 300);
+  if (usedNames.has(name)) { let n = 1; while (usedNames.has(name + n)) n++; name = name + n; }
+  usedNames.add(name);
+  return name;
+}
+
+let _pidSeq = 0;
+const DEPARTMENTS = DEPT_NAMES.map((dname, di) => ({
+  id: 'dept' + di,
+  name: dname,
+  positions: POSITION_POOL.slice(0, 15).map((pname, pi) => ({
+    id: `dept${di}_pos${pi}`,
+    name: pname,
+    people: Array.from({ length: 10 }, () => {
+      _pidSeq++;
+      return { id: 'p' + String(_pidSeq).padStart(5, '0'), name: makePersonName() };
+    })
+  }))
+}));
+const deptMap = Object.fromEntries(DEPARTMENTS.map(d => [d.id, d]));
+const posMap = {}; DEPARTMENTS.forEach(d => d.positions.forEach(p => posMap[p.id] = p));
+const personMap = {};
+DEPARTMENTS.forEach(d => d.positions.forEach(p => p.people.forEach(u => { personMap[u.id] = { ...u, deptId: d.id, posId: p.id }; })));
+
+/* 扁平化人员索引，供选择器搜索（含部门/岗位面包屑 + 搜索字段） */
+const ALL_PEOPLE = [];
+DEPARTMENTS.forEach(d => d.positions.forEach(p => p.people.forEach(u => {
+  ALL_PEOPLE.push({
+    id: u.id, name: u.name, deptId: d.id, deptName: d.name, posId: p.id, posName: p.name,
+    _hay: (u.name + d.name + p.name + u.id).toLowerCase()
+  });
+})));
+function personInitial(name) { return (name || '?').slice(0, 1); }
+
+/* 头像背景色：按人员 ID 哈希取色，稳定且多彩 */
+const AVATAR_COLORS = ['#4f46e5','#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316','#6366f1'];
+function avatarColor(id) {
+  let h = 0; const s = String(id || '');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+
+/* 将旧数据（仅 manpower）迁移出 story.people 人员名册，矩阵视图依赖它 */
+function migratePeople() {
+  if (!state || !state.projects) return;
+  state.projects.forEach(p => p.epics.forEach(e => e.capabilities.forEach(c => c.features.forEach(f => f.stories.forEach(s => {
+    if (!Array.isArray(s.people)) {
+      const seen = new Set(); const list = [];
+      (s.manpower || []).forEach(m => { if (m.personId && !seen.has(m.personId)) { seen.add(m.personId); list.push(m.personId); } });
+      s.people = list;
+    }
+  })))));
+}
+
+function posName(id) { return posMap[id]?.name || ''; }
+function personName(id) { return personMap[id]?.name || ''; }
+function deptName(id) { return deptMap[id]?.name || ''; }
+
+/* ============================================================
+   State
+============================================================ */
+const STORAGE_KEY = 'resource_planner_v2';
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+/* 由人员 ID 推导所属部门/岗位，构造一条人力记录 */
+function entryOf(pid, month, days) {
+  const u = personMap[pid];
+  return { id: uid(), month, deptId: u ? u.deptId : '', posId: u ? u.posId : '', personId: pid, days };
+}
+
+function sampleData() {
+  return {
+    activeProjectId: 'p1',
+    viewMode: 'matrix',
+    projects: [
+      {
+        id: 'p1', name: '智慧零售平台',
+        epics: [
+          { id: 'e1', name: '会员中台', collapsed: false, capabilities: [
+            { id: 'c1', name: '账号与认证', collapsed: false, features: [
+              { id: 'f1', name: '统一登录', collapsed: false, stories: [
+                { id: 's1', name: '手机号验证码登录', collapsed: false, manpower: [
+                  entryOf('p00001', 1, 12),
+                  entryOf('p00002', 1, 8),
+                  entryOf('p00003', 2, 6),
+                  entryOf('p00004', 1, 25), // 超额演示：单人单月 25 天 > 当月工作日上限
+                ]},
+                { id: 's2', name: '第三方授权登录', collapsed: true, manpower: [] },
+              ]},
+              { id: 'f2', name: '会员画像', collapsed: true, stories: [] },
+            ]},
+            { id: 'c2', name: '积分体系', collapsed: true, features: [] },
+          ]},
+          { id: 'e2', name: '交易履约', collapsed: true, capabilities: [] },
+        ]
+      },
+      {
+        id: 'p2', name: '数据中台建设',
+        epics: [
+          { id: 'e3', name: '数据资产平台', collapsed: false, capabilities: [
+            { id: 'c3', name: '指标平台', collapsed: false, features: [
+              { id: 'f3', name: '指标定义与管理', collapsed: false, stories: [
+                { id: 's3', name: '指标配置后台', collapsed: false, manpower: [
+                  entryOf('p00151', 1, 15),
+                  entryOf('p00152', 2, 10),
+                ]},
+              ]},
+            ]},
+          ]},
+        ]
+      },
+      { id: 'p3', name: '客户运营系统', epics: [] },
+    ]
+  };
+}
+
+let state;
+let filterMonth = null;   // 当前按月份筛选（1-12），null = 全部
+let currentAgg = null;    // 当前项目的聚合缓存
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { state = JSON.parse(raw); if (!state.viewMode) state.viewMode = 'matrix'; return; }
+  } catch (e) {}
+  state = sampleData();
+}
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+function activeProject() { return state.projects.find(p => p.id === state.activeProjectId); }
+
+/* ============================================================
+   Rendering
+============================================================ */
+function render() {
+  currentAgg = computeAggregates();
+  const gt = document.getElementById('gridTable');
+  if (gt) gt.classList.toggle('view-matrix', state.viewMode === 'matrix');
+  document.querySelectorAll('#viewSwitch .vs-btn').forEach(b => b.classList.toggle('active', b.dataset.view === state.viewMode));
+  renderTabs();
+  renderStats();
+  renderMonthOverview();
+  renderTable();
+  save();
+}
+
+function renderTabs() {
+  const el = document.getElementById('tabs');
+  el.innerHTML = '';
+  state.projects.forEach(p => {
+    const storyCount = countStories(p);
+    const tab = document.createElement('div');
+    tab.className = 'tab' + (p.id === state.activeProjectId ? ' active' : '');
+    tab.innerHTML = `<span>${p.name}</span><span class="tab-count">${storyCount}</span>`;
+    tab.addEventListener('click', () => { state.activeProjectId = p.id; render(); });
+    const close = document.createElement('button');
+    close.className = 'tab-close';
+    close.innerHTML = '&times;';
+    close.title = '删除项目';
+    close.addEventListener('click', (e) => { e.stopPropagation(); deleteProject(p.id); });
+    tab.appendChild(close);
+    el.appendChild(tab);
+  });
+  const add = document.createElement('button');
+  add.className = 'tab tab-add';
+  add.innerHTML = '+';
+  add.title = '新建项目';
+  add.addEventListener('click', openProjectModal);
+  el.appendChild(add);
+}
+
+function countStories(p) {
+  let n = 0;
+  p.epics.forEach(e => e.capabilities.forEach(c => c.features.forEach(f => n += f.stories.length)));
+  return n;
+}
+function countManpower(p) {
+  let n = 0;
+  p.epics.forEach(e => e.capabilities.forEach(c => c.features.forEach(f => f.stories.forEach(s => n += s.manpower.length))));
+  return n;
+}
+function totalDays(p) {
+  let t = 0;
+  p.epics.forEach(e => e.capabilities.forEach(c => c.features.forEach(f => f.stories.forEach(s =>
+    s.manpower.forEach(m => t += Number(m.days) || 0)
+  ))));
+  return t;
+}
+function totalPeople(p) {
+  const set = new Set();
+  p.epics.forEach(e => e.capabilities.forEach(c => c.features.forEach(f => f.stories.forEach(s =>
+    s.manpower.forEach(m => { if (m.personId) set.add(m.personId); })
+  ))));
+  return set.size;
+}
+
+/* ===== Aggregation: month totals + person-month capacity ===== */
+function computeAggregates() {
+  const p = activeProject();
+  const monthTotals = new Array(12).fill(0);
+  const monthPeople = Array.from({ length: 12 }, () => new Set());
+  const personMonth = {};   // key "personId:month" -> 累计工天
+  const monthOver = {};     // month -> [{name,total,cap,over}]
+  p.epics.forEach(e => e.capabilities.forEach(c => c.features.forEach(f => f.stories.forEach(s =>
+    s.manpower.forEach(m => {
+      const d = Number(m.days) || 0;
+      if (!m.month) return;
+      const idx = m.month - 1;
+      monthTotals[idx] += d;
+      if (m.personId) {
+        monthPeople[idx].add(m.personId);
+        const k = m.personId + ':' + m.month;
+        personMonth[k] = (personMonth[k] || 0) + d;
+      }
+    })
+  ))));
+  const monthHeadcount = monthPeople.map(s => s.size);
+  for (const k in personMonth) {
+    const [pid, m] = k.split(':');
+    const month = Number(m);
+    const cap = workdaysOfMonth(month);
+    const total = personMonth[k];
+    if (total > cap) {
+      (monthOver[month] ||= []).push({ personId: pid, name: personName(pid), total, cap, over: total - cap });
+    }
+  }
+  return { monthTotals, monthHeadcount, personMonth, monthOver };
+}
+
+/* ===== Month filter visibility ===== */
+const rowMonthVisible = m => !filterMonth || m.month === filterMonth;
+const storyVisible = s => !filterMonth || s.manpower.some(rowMonthVisible);
+const featureVisible = f => !filterMonth || f.stories.some(storyVisible);
+const capabVisible = c => !filterMonth || c.features.some(featureVisible);
+const epicVisible = e => !filterMonth || e.capabilities.some(capabVisible);
+
+/* ===== Monthly overview strip ===== */
+function renderMonthOverview() {
+  const el = document.getElementById('monthOverview');
+  if (!el) return;
+  const agg = currentAgg || computeAggregates();
+  const tiles = MONTHS.map(m => {
+    const idx = m - 1;
+    const cap = workdaysOfMonth(m);
+    const total = agg.monthTotals[idx];
+    const heads = agg.monthHeadcount[idx];
+    const capPersonDays = cap * heads;
+    const load = capPersonDays > 0 ? total / capPersonDays : 0;
+    const loadPct = Math.round(load * 100);
+    const overList = agg.monthOver[m] || [];
+    const hasOver = overList.length > 0;
+    let cls = 'month-tile';
+    if (filterMonth === m) cls += ' active';
+    if (hasOver) cls += ' over';
+    else if (loadPct >= 100) cls += ' warn';
+    else if (loadPct >= 75) cls += ' mid';
+    const overTip = hasOver ? ` title="超额人员：${overList.map(o => o.name + ' +' + o.over + '天').join('，')}"` : '';
+    return `<div class="${cls}" data-action="filter-month" data-month="${m}"${overTip}>
+      <div class="mt-head"><span class="mt-month">${m}月</span><span class="mt-cap">${cap}工作日</span></div>
+      <div class="mt-bar"><div class="mt-bar-fill" style="width:${Math.min(loadPct, 100)}%"></div></div>
+      <div class="mt-main">${total} 人天 · ${heads}人</div>
+      ${hasOver ? `<div class="mt-over">⚠ ${overList.length}人超额</div>` : `<div class="mt-load">负荷 ${heads ? loadPct : '—'}${heads ? '%' : ''}</div>`}
+    </div>`;
+  }).join('');
+  const filterBar = filterMonth
+    ? `<div class="filter-bar">当前筛选：<b>${YEAR}年${filterMonth}月</b> · 仅显示该月人力安排 <button class="btn-soft" id="clearFilter" style="padding:4px 10px;font-size:12px">清除筛选</button></div>`
+    : '';
+  el.innerHTML = `<div class="overview-header"><span class="overview-title">📅 ${YEAR} 年度月度排期概览</span><span class="overview-hint">红色 = 人员当月累计工天超过该月工作日上限 · 点击月份筛选表格</span></div><div class="month-grid">${tiles}</div>${filterBar}`;
+}
+
+function renderStats() {
+  const p = activeProject();
+  const cards = [
+    { label: 'Story 数量', num: countStories(p), icon: '📋', color: '#fef3c7' },
+    { label: '人力条目', num: countManpower(p), icon: '👥', color: '#e0f2fe' },
+    { label: '累计人天', num: totalDays(p), icon: '📅', color: '#d1fae5' },
+    { label: '参与人员', num: totalPeople(p), icon: '⭐', color: '#ede9fe' },
+  ];
+  document.getElementById('stats').innerHTML = cards.map(c => `
+    <div class="stat-card">
+      <div class="stat-icon" style="background:${c.color}">${c.icon}</div>
+      <div><div class="num">${c.num}</div><div class="label">${c.label}</div></div>
+    </div>
+  `).join('');
+}
+
+const LEVEL = { epic: { label: 'Epic', cls: 'epic' }, capab: { label: 'Capab', cls: 'capab' }, feature: { label: 'Feature', cls: 'feature' }, story: { label: 'Story', cls: 'story' } };
+
+function emptyState(title, desc) {
+  const div = document.createElement('div');
+  div.style.gridColumn = '1 / -1';
+  div.innerHTML = `<div class="empty-state"><div class="empty-icon">🗂️</div><h3>${title}</h3><p>${desc}</p></div>`;
+  return div;
+}
+
+function renderNodeRow(node, kind, indent) {
+  const row = document.createElement('div');
+  row.className = 'grid-row';
+  row.dataset.id = node.id;
+  row.style.setProperty('--indent', indent);
+
+  const hasChildren = kind !== 'story' ? childCount(node, kind) > 0 : (state.viewMode === 'matrix' || node.manpower.length > 0);
+  const isOpen = !node.collapsed;
+  const total = kind === 'story' ? storyTotal(node) : (kind === 'feature' ? featureTotal(node) : 0);
+
+  row.innerHTML = `
+    <div class="cell name-cell">
+      <span class="chevron ${hasChildren ? (isOpen ? 'open' : '') : 'leaf'}" data-action="toggle">▸</span>
+      <span class="badge ${LEVEL[kind].cls}">${LEVEL[kind].label}</span>
+      <span class="node-name" data-action="rename" title="双击编辑">${escapeHtml(node.name)}</span>
+      ${total ? `<span class="node-total">合计 ${total} 人天</span>` : ''}
+    </div>
+    <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+    <div class="cell row-actions">
+      ${renderAddChildBtn(kind, node.id)}
+      <button class="icon-btn danger" data-action="delete" title="删除">🗑</button>
+    </div>
+  `;
+  return row;
+}
+
+function renderAddChildBtn(kind, id) {
+  if (kind === 'story') {
+    const label = state.viewMode === 'matrix' ? '添加人员' : '添加人工';
+    return `<button class="add-man-btn" data-action="add-manpower" title="添加人员并排期">＋ ${label}</button>`;
+  }
+  const map = { epic: 'capab', capab: 'feature', feature: 'story' };
+  const next = map[kind];
+  const label = { capab: '能力', feature: '特性', story: 'Story' }[next];
+  return `<button class="icon-btn primary" data-action="add-child" title="添加${label}">＋</button>`;
+}
+
+function storyTotal(s) { return s.manpower.reduce((a, m) => a + (Number(m.days) || 0), 0); }
+function featureTotal(f) { return f.stories.reduce((a, s) => a + storyTotal(s), 0); }
+function childCount(node, kind) {
+  if (kind === 'epic') return node.capabilities.length;
+  if (kind === 'capab') return node.features.length;
+  if (kind === 'feature') return node.stories.length;
+  return 0;
+}
+
+/* After a node row is appended, append its children rows if expanded (or filtered) */
+function appendChildren(tbody, node, kind, indent) {
+  if (node.collapsed && !filterMonth) return;
+  if (kind === 'epic') {
+    node.capabilities.filter(capabVisible).forEach(c => {
+      tbody.appendChild(renderNodeRow(c, 'capab', indent));
+      appendChildren(tbody, c, 'capab', indent);
+    });
+  } else if (kind === 'capab') {
+    node.features.filter(featureVisible).forEach(f => {
+      tbody.appendChild(renderNodeRow(f, 'feature', indent));
+      appendChildren(tbody, f, 'feature', indent);
+    });
+  } else if (kind === 'feature') {
+    node.stories.filter(storyVisible).forEach(s => {
+      tbody.appendChild(renderNodeRow(s, 'story', indent));
+      if (!s.collapsed || filterMonth) {
+        state.viewMode === 'matrix' ? appendMatrix(tbody, s, indent) : appendManpower(tbody, s, indent);
+      }
+    });
+  }
+}
+
+function appendManpower(tbody, story, baseIndent) {
+  story.manpower.filter(rowMonthVisible).forEach(m => tbody.appendChild(renderManRow(m, story, baseIndent + 1)));
+}
+
+function renderManRow(m, story, indent) {
+  const agg = currentAgg || computeAggregates();
+  const cap = workdaysOfMonth(m.month);
+  const d = Number(m.days) || 0;
+  const rowOver = d > cap;
+  const pmKey = m.personId ? m.personId + ':' + m.month : null;
+  const pmTotal = pmKey ? (agg.personMonth[pmKey] || 0) : 0;
+  const personOver = !!pmKey && pmTotal > cap;
+  const over = personOver || rowOver;
+  const overExtra = personOver ? (pmTotal - cap) : (rowOver ? (d - cap) : 0);
+  const monthHasOver = !!(agg.monthOver[m.month] && agg.monthOver[m.month].length);
+  const overBadge = over ? `<span class="over-badge" title="${personOver ? `${personName(m.personId)} 本月累计 ${pmTotal} 天，超过 ${cap} 个工作日，超额 ${overExtra} 天` : `本行 ${d} 天超过本月 ${cap} 个工作日，超额 ${overExtra} 天`}">超额 +${overExtra}</span>` : '';
+
+  const row = document.createElement('div');
+  row.className = 'grid-row man-row' + (over ? ' man-row-over' : '');
+  row.style.setProperty('--indent', indent);
+  const personCell = m.personId
+    ? `<button class="person-trigger" data-action="open-picker" data-id="${m.id}" title="点击更换人员">
+         <span class="pp-avatar" style="background:${avatarColor(m.personId)}">${escapeHtml(personInitial(personName(m.personId)))}</span>
+         <span class="pp-trigger-main">
+           <span class="pp-name">${escapeHtml(personName(m.personId))}</span>
+           <span class="pp-crumb">${escapeHtml(deptName(m.deptId))} · ${escapeHtml(posName(m.posId))}</span>
+         </span>
+         <span class="pp-clear" data-action="clear-person" data-id="${m.id}" title="清除人员">✕</span>
+       </button>`
+    : `<button class="person-trigger empty" data-action="open-picker" data-id="${m.id}"><span class="pp-placeholder">＋ 选择人员…</span></button>`;
+
+  row.innerHTML = `
+    <div class="cell name-cell" style="padding-left:calc(10px + ${indent} * 26px)">
+      <span class="chevron leaf"></span>
+      <span class="node-name" style="font-weight:400;color:var(--text-2);font-size:13px">人力项</span>
+    </div>
+    <div class="cell${monthHasOver ? ' month-cell-over' : ''}">
+      <select class="m-select" data-field="month" data-id="${m.id}">
+        ${MONTHS.map(mm => `<option value="${mm}" ${mm === m.month ? 'selected' : ''}>${monthLabel(mm)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="cell">${personCell}</div>
+    <div class="cell days-cell${over ? ' days-over' : ''}">
+      <input class="m-input days-input" type="number" min="0" max="31" step="0.5"
+        data-field="days" data-id="${m.id}" value="${m.days ?? ''}" placeholder="天数" />
+      ${overBadge}
+    </div>
+    <div class="cell row-actions">
+      <button class="icon-btn danger" data-action="delete-manpower" data-id="${m.id}" title="删除">✕</button>
+    </div>
+  `;
+  return row;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* We need to override renderTable to actually append children. Redefine cleanly: */
+function renderTable() {
+  const tbody = document.getElementById('tbody');
+  const p = activeProject();
+  tbody.innerHTML = '';
+  if (!p.epics.length) {
+    const div = document.createElement('div');
+    div.style.gridColumn = '1 / -1';
+    div.innerHTML = `<div class="empty-state"><div class="empty-icon">🗂️</div><h3>暂无 Epic</h3><p>点击右上角「新建 Epic」开始搭建需求分解结构，然后在 Story 下添加月度人力。</p></div>`;
+    tbody.appendChild(div);
+    return;
+  }
+  const visibleEpics = p.epics.filter(epicVisible);
+  if (filterMonth && !visibleEpics.length) {
+    const div = document.createElement('div');
+    div.style.gridColumn = '1 / -1';
+    div.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><h3>${YEAR}年${filterMonth}月 暂无安排</h3><p>该月还没有人力投入。清除筛选或在 Story 下点击「＋ 添加人工」开始填写（新增行会自动带入该月）。</p></div>`;
+    tbody.appendChild(div);
+    return;
+  }
+  visibleEpics.forEach(e => {
+    tbody.appendChild(renderNodeRow(e, 'epic', 0));
+    appendChildren(tbody, e, 'epic', 1);
+  });
+}
+
+/* ============================================================
+   Event delegation
+============================================================ */
+document.getElementById('tbody').addEventListener('click', (e) => {
+  const action = e.target.closest('[data-action]')?.dataset.action;
+  if (!action) return;
+  const id = e.target.closest('.grid-row')?.dataset.id || e.target.closest('[data-id]')?.dataset.id;
+  const rowEl = e.target.closest('.grid-row');
+  const nodeId = rowEl?.dataset.id;
+
+  if (action === 'toggle') {
+    toggleNode(nodeId);
+  } else if (action === 'add-child') {
+    addChild(nodeId);
+  } else if (action === 'delete') {
+    deleteNode(nodeId);
+  } else if (action === 'add-manpower') {
+    if (state.viewMode === 'matrix') {
+      const story = findNode(nodeId);
+      if (!story) return;
+      if (!Array.isArray(story.people)) story.people = [];
+      story.collapsed = false;
+      openPersonPicker(e.target.closest('[data-action]'), (person) => {
+        ensurePersonInRoster(story, person.id);
+        render();
+      }, { exclude: new Set(story.people) });
+    } else {
+      addManpower(nodeId);
+    }
+  } else if (action === 'delete-manpower') {
+    const mid = e.target.closest('[data-action]').dataset.id;
+    deleteManpower(mid);
+  } else if (action === 'open-picker') {
+    e.stopPropagation();
+    const trigger = e.target.closest('[data-action="open-picker"]');
+    const mid = trigger.dataset.id;
+    const man = findManpower(mid);
+    if (!man) return;
+    openPersonPicker(trigger, (person) => {
+      man.deptId = person.deptId;
+      man.posId = person.posId;
+      man.personId = person.id;
+      const story = findStoryOfManpower(mid);
+      if (story) ensurePersonInRoster(story, person.id);
+      render();
+    });
+  } else if (action === 'clear-person') {
+    e.stopPropagation();
+    const mid = e.target.closest('[data-action]').dataset.id;
+    const man = findManpower(mid);
+    if (man) { man.deptId = ''; man.posId = ''; man.personId = ''; }
+    const story = findStoryOfManpower(mid);
+    if (story) cleanupRoster(story);
+    render();
+  } else if (action === 'matrix-add-person') {
+    const el = e.target.closest('[data-action]');
+    const story = findNode(el.dataset.storyId);
+    if (!story) return;
+    if (!Array.isArray(story.people)) story.people = [];
+    openPersonPicker(el, (person) => {
+      ensurePersonInRoster(story, person.id);
+      render();
+    }, { exclude: new Set(story.people) });
+  } else if (action === 'matrix-remove-person') {
+    const el = e.target.closest('[data-action]');
+    const story = findNode(el.dataset.storyId);
+    const pid = el.dataset.pid;
+    if (!story) return;
+    if (confirm(`确定将 ${personName(pid) || pid} 从该 Story 移除？其月度排期将一并删除。`)) {
+      story.people = (story.people || []).filter(x => x !== pid);
+      story.manpower = story.manpower.filter(m => m.personId !== pid);
+      render();
+    }
+  }
+});
+
+/* 列表 / 矩阵视图切换 */
+document.getElementById('viewSwitch').addEventListener('click', (e) => {
+  const btn = e.target.closest('.vs-btn');
+  if (!btn) return;
+  state.viewMode = btn.dataset.view;
+  render();
+});
+
+/* inline rename via double click */
+document.getElementById('tbody').addEventListener('dblclick', (e) => {
+  if (e.target.classList.contains('node-name')) startRename(e.target);
+});
+
+function startRename(el) {
+  const row = el.closest('.grid-row');
+  const id = row.dataset.id;
+  const node = findNode(id);
+  if (!node) return;
+  el.setAttribute('contenteditable', 'true');
+  el.focus();
+  const range = document.createRange(); range.selectNodeContents(el);
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  const commit = () => {
+    el.removeAttribute('contenteditable');
+    const v = el.textContent.trim();
+    if (v) { node.name = v; }
+    render();
+    el.removeEventListener('blur', commit);
+    el.removeEventListener('keydown', onKey);
+  };
+  const onKey = (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); }
+    if (ev.key === 'Escape') { el.textContent = node.name; el.blur(); }
+  };
+  el.addEventListener('blur', commit);
+  el.addEventListener('keydown', onKey);
+}
+
+/* select & input changes */
+document.getElementById('tbody').addEventListener('change', (e) => {
+  const field = e.target.dataset.field;
+  if (!field) return;
+  const mid = e.target.dataset.id;
+  const man = findManpower(mid);
+  if (!man) return;
+  if (field === 'month') man.month = Number(e.target.value);
+  else if (field === 'days') man.days = e.target.value;
+  render();
+});
+document.getElementById('tbody').addEventListener('input', (e) => {
+  if (e.target.dataset.action === 'matrix-cell') { handleMatrixCellInput(e.target); return; }
+  const field = e.target.dataset.field;
+  if (field === 'days') {
+    const man = findManpower(e.target.dataset.id);
+    if (man) {
+      man.days = e.target.value;
+      currentAgg = computeAggregates();   // 实时重算，保证跨行/跨 Story 的人-月合计同步
+      renderStats();
+      renderMonthOverview();
+      refreshAllRowOver();                // 只刷新红色样式，不重建 DOM，保留输入焦点
+      save();
+    }
+  }
+});
+
+/* 月度概览：点击月份筛选表格，再次点击取消；清除筛选按钮 */
+document.getElementById('monthOverview').addEventListener('click', (e) => {
+  const tile = e.target.closest('[data-action="filter-month"]');
+  if (tile) {
+    const m = Number(tile.dataset.month);
+    filterMonth = filterMonth === m ? null : m;
+    render();
+    return;
+  }
+  if (e.target.id === 'clearFilter') { filterMonth = null; render(); }
+});
+
+/* 不重建 DOM，仅刷新所有人力行的超额红色样式（输入时调用以保留焦点） */
+function refreshAllRowOver() {
+  const agg = currentAgg || computeAggregates();
+  document.querySelectorAll('#tbody .man-row').forEach(row => {
+    const monthSel = row.querySelector('select[data-field="month"]');
+    const daysInput = row.querySelector('input[data-field="days"]');
+    if (!monthSel || !daysInput) return;
+    const man = findManpower(daysInput.dataset.id);
+    const month = Number(monthSel.value);
+    const personId = man ? man.personId : '';
+    const cap = workdaysOfMonth(month);
+    const d = Number(daysInput.value) || 0;
+    const pmKey = personId ? personId + ':' + month : null;
+    const pmTotal = pmKey ? (agg.personMonth[pmKey] || 0) : 0;
+    const personOver = !!pmKey && pmTotal > cap;
+    const rowOver = d > cap;
+    const over = personOver || rowOver;
+    const overExtra = personOver ? (pmTotal - cap) : (rowOver ? (d - cap) : 0);
+    row.classList.toggle('man-row-over', over);
+    const daysCell = daysInput.closest('.days-cell');
+    if (daysCell) {
+      daysCell.classList.toggle('days-over', over);
+      let badge = daysCell.querySelector('.over-badge');
+      if (over) {
+        if (!badge) { badge = document.createElement('span'); badge.className = 'over-badge'; daysCell.appendChild(badge); }
+        badge.textContent = '超额 +' + overExtra;
+        badge.title = personOver
+          ? `${personName(personId)} 本月累计 ${pmTotal} 天，超过 ${cap} 个工作日，超额 ${overExtra} 天`
+          : `本行 ${d} 天超过本月 ${cap} 个工作日，超额 ${overExtra} 天`;
+      } else if (badge) { badge.remove(); }
+    }
+    const monthCell = monthSel.closest('.cell');
+    if (monthCell) monthCell.classList.toggle('month-cell-over', !!(agg.monthOver[month] && agg.monthOver[month].length));
+  });
+}
+
+/* ============================================================
+   Person picker (floating, searchable, keyboard-navigable)
+============================================================ */
+let pickerState = null;
+
+function buildPickerPanel() {
+  const host = document.getElementById('personPicker');
+  host.innerHTML = `<div class="pp-panel" id="ppPanel">
+    <div class="pp-search-wrap" style="position:relative">
+      <span class="pp-search-icon">🔍</span>
+      <input class="pp-search" id="ppSearch" placeholder="搜索姓名 / 部门 / 岗位 / 工号…" autocomplete="off" spellcheck="false" />
+    </div>
+    <div class="pp-dept-chips" id="ppChips"></div>
+    <div class="pp-list" id="ppList"></div>
+    <div class="pp-footer" id="ppFooter"></div>
+  </div>`;
+  return {
+    panel: host.querySelector('#ppPanel'),
+    search: host.querySelector('#ppSearch'),
+    chips: host.querySelector('#ppChips'),
+    list: host.querySelector('#ppList'),
+    footer: host.querySelector('#ppFooter'),
+  };
+}
+
+function positionPicker(panel, anchor) {
+  const r = anchor.getBoundingClientRect();
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const w = 340, ph = 400;
+  let left = r.left;
+  if (left + w > vw - 8) left = Math.max(8, vw - w - 8);
+  let top = r.bottom + 4;
+  if (vh - r.bottom - 8 < ph && r.top - 8 > vh - r.bottom - 8) {
+    top = Math.max(8, r.top - ph - 4);
+  }
+  panel.style.left = left + 'px';
+  panel.style.top = top + 'px';
+}
+
+function openPersonPicker(anchorEl, onSelect, opts = {}) {
+  closePersonPicker();
+  const p = buildPickerPanel();
+  pickerState = {
+    ...p,
+    onSelect,
+    exclude: opts.exclude || new Set(),
+    deptId: opts.deptId || null,
+    query: '',
+    highlight: 0,
+    results: [],
+  };
+  const chipList = [{ id: '', name: '全部' }].concat(DEPARTMENTS.map(d => ({ id: d.id, name: d.name })));
+  p.chips.innerHTML = chipList.map(c =>
+    `<button class="pp-chip${c.id === pickerState.deptId ? ' active' : ''}" data-dept="${c.id}">${c.name}</button>`
+  ).join('');
+
+  p.search.addEventListener('input', () => {
+    pickerState.query = p.search.value.toLowerCase();
+    pickerState.highlight = 0;
+    renderPickerResults();
+  });
+  p.chips.addEventListener('click', e => {
+    const chip = e.target.closest('.pp-chip');
+    if (!chip) return;
+    pickerState.deptId = chip.dataset.dept || null;
+    pickerState.highlight = 0;
+    p.chips.querySelectorAll('.pp-chip').forEach(c => c.classList.toggle('active', c === chip));
+    renderPickerResults();
+  });
+  p.list.addEventListener('click', e => {
+    const item = e.target.closest('.pp-item');
+    if (!item) return;
+    selectPickerResult(Number(item.dataset.idx));
+  });
+  p.search.addEventListener('keydown', onPickerKey);
+
+  positionPicker(p.panel, anchorEl);
+  p.panel.classList.add('open');
+  setTimeout(() => p.search.focus(), 30);
+  renderPickerResults();
+  setTimeout(() => {
+    document.addEventListener('mousedown', onPickerOutside, true);
+    document.addEventListener('keydown', onPickerGlobalKey, true);
+  }, 0);
+}
+
+function renderPickerResults() {
+  const s = pickerState;
+  if (!s) return;
+  const tokens = s.query.trim() ? s.query.trim().split(/\s+/).filter(Boolean) : [];
+  let list = ALL_PEOPLE;
+  if (s.deptId) list = list.filter(u => u.deptId === s.deptId);
+  if (tokens.length) list = list.filter(u => tokens.every(t => u._hay.includes(t)));
+  if (s.exclude.size) list = list.filter(u => !s.exclude.has(u.id));
+  s.results = list;
+  const cap = 150;
+  const shown = list.slice(0, cap);
+  s.highlight = Math.min(s.highlight, Math.max(0, shown.length - 1));
+  if (!shown.length) {
+    s.list.innerHTML = `<div class="pp-empty">未找到匹配的人员${s.deptId ? '（可切换部门）' : ''}</div>`;
+  } else {
+    s.list.innerHTML = shown.map((u, i) => `
+      <div class="pp-item${i === s.highlight ? ' active' : ''}" data-idx="${i}">
+        <span class="pp-avatar" style="background:${avatarColor(u.id)}">${escapeHtml(personInitial(u.name))}</span>
+        <span class="pp-item-main">
+          <span class="pp-item-name">${escapeHtml(u.name)}</span>
+          <span class="pp-item-crumb">${escapeHtml(u.deptName)} · ${escapeHtml(u.posName)}</span>
+        </span>
+        <span class="pp-item-tag">${u.id}</span>
+      </div>`).join('');
+  }
+  s.footer.textContent = `共 ${list.length} 人${list.length > cap ? `，仅显示前 ${cap} 人` : ''}`;
+  const active = s.list.querySelector('.pp-item.active');
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+function updatePickerHighlight() {
+  const s = pickerState;
+  if (!s) return;
+  const items = s.list.querySelectorAll('.pp-item');
+  items.forEach((it, i) => it.classList.toggle('active', i === s.highlight));
+  const active = items[s.highlight];
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+function selectPickerResult(idx) {
+  const s = pickerState;
+  if (!s) return;
+  const u = s.results[idx];
+  if (!u) return;
+  const cb = s.onSelect;
+  closePersonPicker();
+  if (cb) cb(u);
+}
+
+function onPickerKey(e) {
+  const s = pickerState;
+  if (!s) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); s.highlight = Math.min(s.highlight + 1, s.results.length - 1); updatePickerHighlight(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); s.highlight = Math.max(s.highlight - 1, 0); updatePickerHighlight(); }
+  else if (e.key === 'Enter') { e.preventDefault(); selectPickerResult(s.highlight); }
+  else if (e.key === 'Escape') { e.preventDefault(); closePersonPicker(); }
+}
+
+function onPickerGlobalKey(e) {
+  if (!pickerState) return;
+  if (e.key === 'Escape') { e.preventDefault(); closePersonPicker(); }
+}
+
+function onPickerOutside(e) {
+  if (!pickerState) return;
+  if (pickerState.panel.contains(e.target)) return;
+  closePersonPicker();
+}
+
+function closePersonPicker() {
+  document.removeEventListener('mousedown', onPickerOutside, true);
+  document.removeEventListener('keydown', onPickerGlobalKey, true);
+  const host = document.getElementById('personPicker');
+  if (host) host.innerHTML = '';
+  pickerState = null;
+}
+
+/* ============================================================
+   Roster (story.people) maintenance
+============================================================ */
+function ensurePersonInRoster(story, pid) {
+  if (!pid) return;
+  if (!Array.isArray(story.people)) story.people = [];
+  if (!story.people.includes(pid)) story.people.push(pid);
+}
+function cleanupRoster(story) {
+  if (!Array.isArray(story.people)) return;
+  const used = new Set();
+  (story.manpower || []).forEach(m => { if (m.personId) used.add(m.personId); });
+  story.people = story.people.filter(pid => used.has(pid));
+}
+function findStoryOfManpower(mid) {
+  for (const p of state.projects)
+    for (const e of p.epics)
+      for (const c of e.capabilities)
+        for (const f of c.features)
+          for (const s of f.stories)
+            if (s.manpower.some(x => x.id === mid)) return s;
+  return null;
+}
+
+/* ============================================================
+   Matrix view (person × month grid)
+============================================================ */
+function matrixColSpec(mc) { return `220px repeat(${mc}, 56px) 70px 56px`; }
+
+function appendMatrix(tbody, story, baseIndent) {
+  const agg = currentAgg || computeAggregates();
+  const block = document.createElement('div');
+  block.className = 'matrix-block';
+  block.dataset.storyId = story.id;
+  const months = filterMonth ? [filterMonth] : MONTHS;
+  const mc = months.length;
+  const colSpec = matrixColSpec(mc);
+  const people = Array.isArray(story.people) ? story.people : [];
+
+  const toolbar = `<div class="matrix-toolbar">
+    <span class="matrix-title">人员 × 月份矩阵 · 共 ${people.length} 人${filterMonth ? `（仅 ${YEAR}年${filterMonth}月）` : ''} · 红色表示单人单月超出工作日上限</span>
+    <button class="btn-soft" data-action="matrix-add-person" data-story-id="${story.id}" style="padding:5px 11px;font-size:12px">＋ 添加人员</button>
+  </div>`;
+
+  const headCells = `<div class="matrix-cell name-cell">人员（部门 · 岗位）</div>`
+    + months.map(m => `<div class="matrix-cell month-head">${m}月<small>${workdaysOfMonth(m)}工作日</small></div>`).join('')
+    + `<div class="matrix-cell total-cell total-head">合计</div><div class="matrix-cell op-head">操作</div>`;
+
+  const rowMap = {};
+  story.manpower.forEach(m => { if (m.personId && m.month) (rowMap[m.personId] ||= {})[m.month] = m; });
+
+  let body;
+  if (!people.length) {
+    body = `<div class="matrix-row" style="grid-template-columns:${colSpec}">
+      <div class="matrix-cell" style="grid-column:1/-1;justify-content:center;border-right:none">
+        <span class="m-empty">还没有添加人员，点击右上角「＋ 添加人员」开始排期</span>
+      </div></div>`;
+  } else {
+    body = people.map(pid => {
+      const u = personMap[pid] || { name: pid, deptId: '', posId: '' };
+      const mm = rowMap[pid] || {};
+      let rowTotal = 0; let anyOver = false;
+      const cells = months.map(m => {
+        const entry = mm[m];
+        const val = entry ? entry.days : '';
+        const v = entry ? (Number(entry.days) || 0) : 0;
+        rowTotal += v;
+        const cap = workdaysOfMonth(m);
+        const pmTotal = agg.personMonth[pid + ':' + m] || 0;
+        const over = v > cap || pmTotal > cap;
+        if (over) anyOver = true;
+        return `<div class="matrix-cell${over ? ' mcell-over' : ''}"><input class="matrix-input" type="number" min="0" max="31" step="0.5" data-action="matrix-cell" data-story-id="${story.id}" data-pid="${pid}" data-month="${m}" value="${val}" placeholder="—" /></div>`;
+      }).join('');
+      return `<div class="matrix-row" style="grid-template-columns:${colSpec}" data-pid="${pid}">
+        <div class="matrix-cell name-cell">
+          <span class="pp-avatar" style="background:${avatarColor(pid)}">${escapeHtml(personInitial(u.name))}</span>
+          <span class="m-name"><span class="n">${escapeHtml(u.name)}</span><span class="c">${escapeHtml(deptName(u.deptId))} · ${escapeHtml(posName(u.posId))}</span></span>
+        </div>
+        ${cells}
+        <div class="matrix-cell total-cell"><span class="mrow-total${anyOver ? ' over' : ''}" data-role="row-total">${rowTotal || ''}</span></div>
+        <div class="matrix-cell"><button class="icon-btn danger" data-action="matrix-remove-person" data-story-id="${story.id}" data-pid="${pid}" title="从该 Story 移除人员">✕</button></div>
+      </div>`;
+    }).join('');
+  }
+
+  const monthSums = months.map(m => people.reduce((t, pid) => {
+    const e = (rowMap[pid] || {})[m];
+    return t + (e ? (Number(e.days) || 0) : 0);
+  }, 0));
+  const grand = monthSums.reduce((a, b) => a + b, 0);
+  const footCells = `<div class="matrix-cell name-cell">月度合计</div>`
+    + monthSums.map((v, i) => `<div class="matrix-cell" data-role="foot-total" data-month="${months[i]}">${v || ''}</div>`).join('')
+    + `<div class="matrix-cell" data-role="grand-total">${grand || ''}</div><div class="matrix-cell"></div>`;
+
+  block.innerHTML = toolbar + `<div class="matrix-scroll"><div class="matrix">
+    <div class="matrix-row matrix-head-row" style="grid-template-columns:${colSpec}">${headCells}</div>
+    ${body}
+    <div class="matrix-row matrix-foot" style="grid-template-columns:${colSpec}">${footCells}</div>
+  </div></div>`;
+  tbody.appendChild(block);
+}
+
+/* 轻量刷新矩阵的超额着色与合计，不重建 DOM（输入时保留焦点） */
+function refreshMatrixOver(storyId) {
+  const agg = currentAgg || computeAggregates();
+  const block = document.querySelector(`.matrix-block[data-story-id="${storyId}"]`);
+  if (!block) return;
+  const story = findNode(storyId);
+  if (!story) return;
+  const rowMap = {};
+  story.manpower.forEach(m => { if (m.personId && m.month) (rowMap[m.personId] ||= {})[m.month] = m; });
+  const months = filterMonth ? [filterMonth] : MONTHS;
+  block.querySelectorAll('.matrix-row[data-pid]').forEach(row => {
+    const pid = row.dataset.pid;
+    const mm = rowMap[pid] || {};
+    let rowTotal = 0, anyOver = false;
+    row.querySelectorAll('.matrix-input').forEach(inp => {
+      const m = Number(inp.dataset.month);
+      const entry = mm[m];
+      const val = entry ? (Number(entry.days) || 0) : 0;
+      rowTotal += val;
+      const cap = workdaysOfMonth(m);
+      const pmTotal = agg.personMonth[pid + ':' + m] || 0;
+      const over = val > cap || pmTotal > cap;
+      if (over) anyOver = true;
+      const cell = inp.closest('.matrix-cell');
+      if (cell) cell.classList.toggle('mcell-over', over);
+    });
+    const rt = row.querySelector('[data-role="row-total"]');
+    if (rt) { rt.textContent = rowTotal || ''; rt.classList.toggle('over', anyOver); }
+  });
+  const monthSums = months.map(m => (story.people || []).reduce((t, pid) => {
+    const e = (rowMap[pid] || {})[m];
+    return t + (e ? (Number(e.days) || 0) : 0);
+  }, 0));
+  months.forEach((m, i) => {
+    const c = block.querySelector(`[data-role="foot-total"][data-month="${m}"]`);
+    if (c) c.textContent = monthSums[i] || '';
+  });
+  const grand = block.querySelector('[data-role="grand-total"]');
+  if (grand) grand.textContent = monthSums.reduce((a, b) => a + b, 0) || '';
+}
+
+function handleMatrixCellInput(input) {
+  const storyId = input.dataset.storyId;
+  const pid = input.dataset.pid;
+  const month = Number(input.dataset.month);
+  const raw = input.value;
+  const story = findNode(storyId);
+  if (!story) return;
+  const idx = story.manpower.findIndex(m => m.personId === pid && m.month === month);
+  if (raw === '' || raw == null) {
+    if (idx >= 0) story.manpower.splice(idx, 1);
+  } else {
+    const d = Number(raw);
+    if (idx >= 0) story.manpower[idx].days = d;
+    else {
+      const u = personMap[pid] || {};
+      story.manpower.push({ id: uid(), month, deptId: u.deptId || '', posId: u.posId || '', personId: pid, days: d });
+    }
+  }
+  currentAgg = computeAggregates();
+  renderStats();
+  renderMonthOverview();
+  refreshMatrixOver(storyId);
+  save();
+}
+
+/* ============================================================
+   Node operations
+============================================================ */
+function findNode(id) {
+  for (const p of state.projects) {
+    for (const e of p.epics) {
+      if (e.id === id) return e;
+      for (const c of e.capabilities) {
+        if (c.id === id) return c;
+        for (const f of c.features) {
+          if (f.id === id) return f;
+          for (const s of f.stories) if (s.id === id) return s;
+        }
+      }
+    }
+  }
+  return null;
+}
+function nodeKind(id) {
+  const p = activeProject();
+  for (const e of p.epics) {
+    if (e.id === id) return 'epic';
+    for (const c of e.capabilities) {
+      if (c.id === id) return 'capab';
+      for (const f of c.features) {
+        if (f.id === id) return 'feature';
+        for (const s of f.stories) if (s.id === id) return 'story';
+      }
+    }
+  }
+  return null;
+}
+function findManpower(mid) {
+  for (const p of state.projects)
+    for (const e of p.epics)
+      for (const c of e.capabilities)
+        for (const f of c.features)
+          for (const s of f.stories) {
+            const m = s.manpower.find(x => x.id === mid);
+            if (m) return m;
+          }
+  return null;
+}
+
+function toggleNode(id) {
+  const n = findNode(id);
+  if (n) { n.collapsed = !n.collapsed; render(); }
+}
+
+function addChild(parentId) {
+  const kind = nodeKind(parentId);
+  const parent = findNode(parentId);
+  if (!parent) return;
+  let newNode;
+  if (kind === 'epic') { newNode = { id: uid(), name: '新能力 Capability', collapsed: false, features: [] }; parent.capabilities.push(newNode); }
+  else if (kind === 'capab') { newNode = { id: uid(), name: '新特性 Feature', collapsed: false, stories: [] }; parent.features.push(newNode); }
+  else if (kind === 'feature') { newNode = { id: uid(), name: '新 Story', collapsed: false, manpower: [] }; parent.stories.push(newNode); }
+  parent.collapsed = false;
+  render();
+  toast('已添加，请双击编辑名称', 'success');
+  // focus rename
+  setTimeout(() => {
+    const row = document.querySelector(`.grid-row[data-id="${newNode.id}"] .node-name`);
+    if (row) startRename(row);
+  }, 50);
+}
+
+function deleteNode(id) {
+  const kind = nodeKind(id);
+  const p = activeProject();
+  if (kind === 'epic') {
+    if (!confirm('确定删除该 Epic 及其全部子级与人力数据？')) return;
+    p.epics = p.epics.filter(e => e.id !== id);
+  } else if (kind === 'capab') {
+    if (!confirm('确定删除该 Capability 及其子级？')) return;
+    p.epics.forEach(e => e.capabilities = e.capabilities.filter(c => c.id !== id));
+  } else if (kind === 'feature') {
+    if (!confirm('确定删除该 Feature 及其 Story？')) return;
+    p.epics.forEach(e => e.capabilities.forEach(c => c.features = c.features.filter(f => f.id !== id)));
+  } else if (kind === 'story') {
+    if (!confirm('确定删除该 Story 及其人力数据？')) return;
+    p.epics.forEach(e => e.capabilities.forEach(c => c.features.forEach(f => f.stories = f.stories.filter(s => s.id !== id))));
+  }
+  render();
+  toast('已删除', 'success');
+}
+
+function addManpower(storyId) {
+  const story = findNode(storyId);
+  if (!story) return;
+  const month = filterMonth || (new Date().getMonth() + 1);
+  story.manpower.push({ id: uid(), month, deptId: '', posId: '', personId: '', days: '' });
+  story.collapsed = false;
+  render();
+  toast(filterMonth ? `已在 ${YEAR}年${month}月 新增一行，点击「选择人员」搜索填写` : '已新增一行，点击「选择人员」搜索填写', 'success');
+}
+function deleteManpower(mid) {
+  for (const p of state.projects)
+    for (const e of p.epics)
+      for (const c of e.capabilities)
+        for (const f of c.features)
+          for (const s of f.stories) s.manpower = s.manpower.filter(m => m.id !== mid);
+  render();
+}
+
+/* ============================================================
+   Project operations
+============================================================ */
+document.getElementById('btnAddEpic').addEventListener('click', () => {
+  const p = activeProject();
+  const e = { id: uid(), name: '新 Epic', collapsed: false, capabilities: [] };
+  p.epics.push(e);
+  render();
+  setTimeout(() => {
+    const row = document.querySelector(`.grid-row[data-id="${e.id}"] .node-name`);
+    if (row) startRename(row);
+  }, 50);
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  if (confirm('确定重置为示例数据？当前数据将丢失。')) {
+    state = sampleData();
+    render();
+    toast('已重置示例数据', 'success');
+  }
+});
+
+document.getElementById('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `resource-planner-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('已导出 JSON', 'success');
+});
+
+function openProjectModal() {
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal">
+        <h3>新建项目</h3>
+        <p>创建一个新项目 Tab，用于独立管理其需求分解与人力投入。</p>
+        <input id="projName" placeholder="请输入项目名称" maxlength="30" />
+        <div class="modal-actions">
+          <button class="btn-soft" id="projCancel">取消</button>
+          <button class="btn-solid" id="projOk">创建</button>
+        </div>
+      </div>
+    </div>`;
+  const input = document.getElementById('projName');
+  setTimeout(() => input.focus(), 30);
+  const close = () => root.innerHTML = '';
+  document.getElementById('projCancel').addEventListener('click', close);
+  root.querySelector('.modal-backdrop').addEventListener('click', (e) => { if (e.target.classList.contains('modal-backdrop')) close(); });
+  const ok = () => {
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    const p = { id: uid(), name, epics: [] };
+    state.projects.push(p);
+    state.activeProjectId = p.id;
+    close();
+    render();
+    toast(`项目「${name}」已创建`, 'success');
+  };
+  document.getElementById('projOk').addEventListener('click', ok);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') close(); });
+}
+
+function deleteProject(id) {
+  if (state.projects.length <= 1) { toast('至少保留一个项目', 'error'); return; }
+  const p = state.projects.find(x => x.id === id);
+  if (!confirm(`确定删除项目「${p.name}」及其全部数据？`)) return;
+  state.projects = state.projects.filter(x => x.id !== id);
+  if (state.activeProjectId === id) state.activeProjectId = state.projects[0].id;
+  render();
+  toast('项目已删除', 'success');
+}
+
+/* ============================================================
+   Toast
+============================================================ */
+function toast(msg, type = '') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .3s, transform .3s'; el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; setTimeout(() => el.remove(), 300); }, 2200);
+}
+
+/* ============================================================
+   Boot
+============================================================ */
+loadState();
+migratePeople();
+render();
+</script>
+</body>
+</html>
